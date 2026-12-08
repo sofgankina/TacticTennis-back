@@ -30,5 +30,25 @@ public class DatabaseManager {
         log.debug("-userExists(): {}", result);
         return result;
     }
-
+    public void userReg(String username, String hash, String sex, Date birthday) throws SQLException{
+        log.debug("+userReg(): username={}, hash={}, sex={}, birthday={}", username, hash, sex, birthday);
+        PreparedStatement statement = connection.prepareStatement("select * from user_accounts where username = ?");
+        statement.setQueryTimeout(30);
+        statement.setString(1, username);
+        ResultSet rs = statement.executeQuery();
+        boolean usernameExists = rs.next();
+        if (usernameExists){
+            log.debug("-userReg(), username exists");
+            return;
+        }
+        PreparedStatement insert = connection.prepareStatement("insert into user_accounts(username, sex, birthday, hash)\n" +
+                "values(?, ?, ?, ?)");
+        insert.setQueryTimeout(30);
+        insert.setString(1, username);
+        insert.setString(2, sex);
+        insert.setDate(3, birthday);
+        insert.setString(4, hash);
+        insert.executeUpdate();
+        log.debug("-userReg()");
+    }
 }

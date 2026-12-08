@@ -22,7 +22,6 @@ public class AuthHandler implements HttpHandler {
     @Override
     public void handle(HttpExchange exchange) throws IOException {
         log.debug("+handle");
-        exchange.getRequestBody();
         InputStream bodyIS = exchange.getRequestBody();
         String body = new String(bodyIS.readAllBytes(), StandardCharsets.UTF_8);
         AuthRequest authRequest = om.readValue(body, AuthRequest.class);
@@ -46,6 +45,7 @@ public class AuthHandler implements HttpHandler {
         }
         String responseStr = om.writeValueAsString(response);
         exchange.getResponseHeaders().add("Content-Type", "application/json");
+        exchange.getResponseHeaders().add("Access-Control-Allow-Origin:", "*");
         exchange.sendResponseHeaders(200, responseStr.getBytes(StandardCharsets.UTF_8).length);
         exchange.getResponseBody().write(responseStr.getBytes(StandardCharsets.UTF_8));
         exchange.close();

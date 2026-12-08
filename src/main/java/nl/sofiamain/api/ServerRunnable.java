@@ -3,6 +3,7 @@ package nl.sofiamain.api;
 import com.sun.net.httpserver.HttpServer;
 import lombok.extern.log4j.Log4j2;
 import nl.sofiamain.api.auth.AuthHandler;
+import nl.sofiamain.api.reg.RegHandler;
 
 import java.io.IOException;
 import java.net.InetSocketAddress;
@@ -22,6 +23,9 @@ public class ServerRunnable implements Runnable {
             log.error("cannot create a server on port " + port, e);
             return;
         }
+        server.createContext("/reg/", new RegHandler());
+
+
         server.createContext("/auth/", new AuthHandler());
         server.setExecutor(stpe);
         server.start();

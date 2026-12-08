@@ -1,0 +1,26 @@
+@startuml
+actor User
+boundary WebPage
+control RegHandler
+participant Authenticate
+entity DatabaseManager
+database db
+
+User->WebPage:registration data\n(username, password, sex, birthday)
+WebPage->RegHandler:registration data\n(HTTP POST)
+activate RegHandler
+RegHandler->Authenticate:username,password
+activate Authenticate
+Authenticate->RegHandler:hash
+deactivate Authenticate
+RegHandler->DatabaseManager:registration data
+activate DatabaseManager
+DatabaseManager->db:check_if_user_exists
+DatabaseManager->db:registration data
+DatabaseManager->RegHandler:okay
+deactivate DatabaseManager
+RegHandler->WebPage:201 Created
+deactivate RegHandler
+WebPage->User:ok
+
+@enduml
